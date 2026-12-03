@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: "4-create-app-adapter-io-msgs"
+      author: DmitriyFedotov
+      changes:
+        - createTable:
+            schemaName: ACC_APP_ADAPTER
+            tableName: APP_ADAPTER_IO_MSGS
+            columns:
+              - column:
+                  name: ID
+                  type: NUMBER
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: TRANS_ID
+                  type: NUMBER(18)
+              - column:
+                  name: MSG_TYPE
+                  type: VARCHAR2(64 BYTE)
+              - column:
+                  name: DIR
+                  type: VARCHAR2(16 BYTE)
+              - column:
+                  name: MSG
+                  type: CLOB
+              - column:
+                  name: INS_TS
+                  type: DATE
+                  defaultValueComputed: SYSDATE
+              - column:
+                  name: NODE_ID
+                  type: VARCHAR2(8 BYTE)

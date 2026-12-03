@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: "1-create-sequences"
+      author: DmitriyFedotov
+      changes:
+        - createSequence:
+            sequenceName: APP_ADAPTER_TRANS_SEQ
+            schemaName: ACC_APP_ADAPTER
+            startValue: 1
+            incrementBy: 1
+            cacheSize: 100
+        - createSequence:
+            sequenceName: APP_ADAPTER_IO_MSGS_SEQ
+            schemaName: ACC_APP_ADAPTER
+            startValue: 1
+            incrementBy: 1
+            cacheSize: 100

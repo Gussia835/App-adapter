@@ -1,0 +1,43 @@
+databaseChangeLog:
+  - changeSet:
+      id: "3-create-app-adapter-trans"
+      author: maria.ivashchenko
+      changes:
+        - createTable:
+            schemaName: ACC_APP_ADAPTER
+            tableName: APP_ADAPTER_TRANS
+            columns:
+              - column:
+                  name: ID
+                  type: NUMBER
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: SYSTEM_ID
+                  type: VARCHAR2(256 BYTE)
+              - column:
+                  name: REQUEST_ID
+                  type: VARCHAR2(256 BYTE)
+              - column:
+                  name: EVENT_TYPE
+                  type: VARCHAR2(256 BYTE)
+              - column:
+                  name: DATA
+                  type: CLOB
+              - column:
+                  name: STATUS
+                  type: VARCHAR2(256 BYTE)
+              - column:
+                  name: RESP_CODE
+                  type: VARCHAR2(16 BYTE)
+              - column:
+                  name: RESP_DESC
+                  type: VARCHAR2(256 BYTE)
+              - column:
+                  name: INS_TS
+                  type: DATE
+                  defaultValueComputed: SYSDATE
+              - column:
+                  name: UPD_TS
+                  type: DATE
+                  defaultValueComputed: SYSDATE

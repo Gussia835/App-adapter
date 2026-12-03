@@ -1,0 +1,43 @@
+databaseChangeLog:
+  - changeSet:
+      id: "2-create-app-adapter-config"
+      author: DmitriyFedotov
+      changes:
+        - createTable:
+            schemaName: ACC_APP_ADAPTER
+            tableName: APP_ADAPTER_CONFIG
+            columns:
+              - column:
+                  name: ID
+                  type: NUMBER(12)
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: SYSTEMID
+                  type: VARCHAR2(255 BYTE)
+              - column:
+                  name: EVENT_TYPE
+                  type: VARCHAR2(255 BYTE)
+              - column:
+                  name: ENTITY_TYPE
+                  type: VARCHAR2(255 BYTE)
+              - column:
+                  name: TOPIC_IN
+                  type: VARCHAR2(255 BYTE)
+              - column:
+                  name: STATUS_IN
+                  type: NUMBER(1)
+              - column:
+                  name: TOPIC_OUT
+                  type: VARCHAR2(255 BYTE)
+              - column:
+                  name: STATUS_OUT
+                  type: NUMBER(1)
+              - column:
+                  name: INS_TS
+                  type: DATE
+                  defaultValueComputed: SYSDATE
+              - column:
+                  name: UPD_TS
+                  type: DATE
+                  defaultValueComputed: SYSDATE
