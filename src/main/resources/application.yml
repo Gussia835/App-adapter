@@ -10,9 +10,9 @@ spring:
     name: app-adapter
 
   datasource:
-    url: jdbc:oracle:thin:@gru_db:1521/XEPDB1
-    username: GRU
-    password: ${GRU_APP_PASSWORD}
+    url: jdbc:oracle:thin:@itone_oracle:1521:XE
+    username: ACC_APP_ADAPTER
+    password: root
     driver-class-name: oracle.jdbc.OracleDriver
     hikari:
       maximum-pool-size: 40
@@ -21,8 +21,8 @@ spring:
 
   liquibase:
     change-log: classpath:db/changelog/changelog-main.yaml
-    default-schema: GRU
-    liquibase-schema: GRU
+    default-schema: ACC_APP_ADAPTER
+    liquibase-schema: ACC_APP_ADAPTER
 
   kafka:
     bootstrap-servers: kafka:9092
