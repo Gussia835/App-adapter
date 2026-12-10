@@ -10,9 +10,9 @@ spring:
     name: app-adapter
 
   datasource:
-    url: jdbc:oracle:thin:@itone_oracle:1521:XE
-    username: ACC_APP_ADAPTER
-    password: root
+    url: ${SPRING_DATASOURCE_URL:jdbc:oracle:thin:@//localhost:1521/XE}
+    username: ${SPRING_DATASOURCE_USERNAME:ACC_APP_ADAPTER}
+    password: ${SPRING_DATASOURCE_PASSWORD:root}
     driver-class-name: oracle.jdbc.OracleDriver
     hikari:
       maximum-pool-size: 40
@@ -25,7 +25,7 @@ spring:
     liquibase-schema: ACC_APP_ADAPTER
 
   kafka:
-    bootstrap-servers: kafka:9092
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     producer:
       acks: all
       retries: 3
