@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -68,6 +69,26 @@ public class MetricsService {
 
     public void incErrorRecords() {
         errorsCounter.increment();
+    }
+
+    public void recordAdapterRequest(String result) {
+        registry.counter("itone_adapter_requests_total", "result", result).increment();
+    }
+
+    public void recordAdapterResponse(String result) {
+        registry.counter("itone_adapter_responses_total", "result", result).increment();
+    }
+
+    public void recordAdapterReject(String reason, int count) {
+        if (count > 0) {
+            registry.counter("itone_adapter_rejects_total", "reason", reason).increment(count);
+        }
+    }
+
+    public void recordAdapterResponseDuration(Duration duration) {
+        if (duration != null && !duration.isNegative()) {
+            registry.timer("itone_adapter_response_duration_seconds").record(duration);
+        }
     }
 
     public void incrementProducers() {

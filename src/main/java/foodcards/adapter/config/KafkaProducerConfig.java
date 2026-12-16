@@ -2,6 +2,7 @@ package foodcards.adapter.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import foodcards.adapter.dto.KafkaSendDTO;
+import foodcards.adapter.service.metrics.KafkaClientMetricsBinder;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.serialization.StringSerializer;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,7 +23,8 @@ import java.util.Objects;
 public class KafkaProducerConfig {
 
     @Bean
-    public ProducerFactory<String, String> producerFactory(KafkaProperties kafkaProperties) {
+    public ProducerFactory<String, String> producerFactory(KafkaProperties kafkaProperties,
+                                                           KafkaClientMetricsBinder metricsBinder) {
 
         Map<String, Object> configs = kafkaProperties.buildProducerProperties(null);
 
@@ -32,7 +34,9 @@ public class KafkaProducerConfig {
         configs.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
         configs.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
 
-        return new DefaultKafkaProducerFactory<>(configs);
+        DefaultKafkaProducerFactory<String, String> factory = new DefaultKafkaProducerFactory<>(configs);
+        factory.addPostProcessor(metricsBinder::bindProducer);
+        return factory;
 
     }
 

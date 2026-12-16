@@ -5,6 +5,7 @@ import foodcards.adapter.dao.AdapterDao;
 import foodcards.adapter.dto.EventReceiveDTO;
 import foodcards.adapter.mapper.dto.VistaUpdateDTO;
 import foodcards.adapter.models.GruRejectTabEntity;
+import foodcards.adapter.service.metrics.MetricsService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -23,6 +24,7 @@ import static foodcards.adapter.utils.Constants.STATUS_ERROR;
 public class UpdateStatusService {
     private final AdapterDao dao;
     private final EntityBuilder entityBuilder;
+    private final MetricsService metricsService;
 
     public void processSuccessEvents(List<EventReceiveDTO> events) {
 
@@ -56,6 +58,10 @@ public class UpdateStatusService {
     }
 
     public void processErrorEvents(List<EventReceiveDTO> events) {
+        processErrorEvents(events, "event_error");
+    }
+
+    public void processErrorEvents(List<EventReceiveDTO> events, String reason) {
         if (events == null || events.isEmpty()) return;
 
         List<Long> errorIds = new ArrayList<>();
@@ -66,5 +72,6 @@ public class UpdateStatusService {
         }
         dao.updateVistaTabToError(errorIds);
         dao.saveRejects(rejects);
+        metricsService.recordAdapterReject(reason, rejects.size());
     }
 }

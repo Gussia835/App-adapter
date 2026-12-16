@@ -17,6 +17,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static foodcards.adapter.utils.Constants.*;
@@ -75,6 +77,7 @@ public class GruProcessor implements EntityProcessor {
             dao.markTransactionAsSentToKafka(sendDTO.getRequestId());
 
             metricsService.incSentRecords();
+            metricsService.recordAdapterRequest("success");
 
             log.info("GRU: Успешно отправлен батч, requestId={}", sendDTO.getRequestId());
             return true;
@@ -82,6 +85,9 @@ public class GruProcessor implements EntityProcessor {
         } catch (Exception e) {
 
             metricsService.incErrorRecords();
+            String result = (e.getMessage() != null && e.getMessage().contains("JSON serialization"))
+                    ? "serialization_error" : "error";
+            metricsService.recordAdapterRequest(result);
             throw e;
 
         } finally {
@@ -98,22 +104,33 @@ public class GruProcessor implements EntityProcessor {
         int processedCount = 0;
 
         for (String jsonMessage : jsonMessages) {
-            KafkaReceiveDTO receiveDTO = producerService.getReceiveFromJson(jsonMessage);
+            KafkaReceiveDTO receiveDTO;
+            try {
+                receiveDTO = producerService.getReceiveFromJson(jsonMessage);
+            } catch (Exception e) {
+                metricsService.recordAdapterResponse("error");
+                throw e;
+            }
             String requestId = receiveDTO.getRequestId();
 
             AppAdapterTransEntity trans = dao.findTransByRequestId(requestId);
             if (trans == null) {
                 log.warn("Неизвестный requestId: {}. Игнорируем", requestId);
+                metricsService.recordAdapterResponse("invalid");
                 continue;
             }
+
+            recordResponseDuration(trans);
 
             AppAdapterIoMsgsEntity ioMsg = entityBuilder.buildIoMsg(trans.getId(), trans.getEventType(), DIR_IN, jsonMessage);
             dao.saveInboundAudit(ioMsg);
 
             if (STATUS_ERROR.equals(receiveDTO.getStatus()) || receiveDTO.getEvents() == null) {
-                updateService.processErrorEvents(receiveDTO.getEvents());
+                updateService.processErrorEvents(receiveDTO.getEvents(), "batch_error");
+                metricsService.recordAdapterResponse("business_error");
             } else {
                 updateService.processSuccessEvents(receiveDTO.getEvents());
+                metricsService.recordAdapterResponse("success");
             }
 
             dao.markTransactionAsProcessed(requestId);
@@ -122,6 +139,16 @@ public class GruProcessor implements EntityProcessor {
         }
 
         metricsService.incProcessedMessages(processedCount);
+    }
+
+    private void recordResponseDuration(AppAdapterTransEntity trans) {
+        if (trans.getInsTs() == null) {
+            return;
+        }
+        Duration duration = Duration.between(trans.getInsTs(), LocalDateTime.now());
+        if (!duration.isNegative()) {
+            metricsService.recordAdapterResponseDuration(duration);
+        }
     }
 
 }

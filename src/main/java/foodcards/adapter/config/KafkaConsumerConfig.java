@@ -2,6 +2,7 @@ package foodcards.adapter.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import foodcards.adapter.dto.KafkaReceiveDTO;
+import foodcards.adapter.service.metrics.KafkaClientMetricsBinder;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.springframework.boot.autoconfigure.kafka.KafkaProperties;
 import org.springframework.context.annotation.Bean;
@@ -18,13 +19,15 @@ import java.util.Map;
 public class KafkaConsumerConfig {
 
     @Bean
-    public ConsumerFactory<String, String> consumerFactory(KafkaProperties kafkaProperties) {
+    public ConsumerFactory<String, String> consumerFactory(KafkaProperties kafkaProperties,
+                                                           KafkaClientMetricsBinder metricsBinder) {
 
         Map<String, Object> configs = kafkaProperties.buildConsumerProperties(null);
         DefaultKafkaConsumerFactory<String, String> factory = new DefaultKafkaConsumerFactory<>(configs);
 
         factory.setValueDeserializerSupplier(StringDeserializer::new);
         factory.setKeyDeserializerSupplier(StringDeserializer::new);
+        factory.addPostProcessor(metricsBinder::bindConsumer);
 
         return factory;
     }
